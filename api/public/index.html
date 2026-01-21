@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Cherki Hamza AI Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+:root {
+  --bg-primary: #f7f7f5;
+  --bg-secondary: #ffffff;
+  --user-bg: #e8e3d8;
+  --ai-bg: #ffffff;
+  --border: #e5e3df;
+  --text-primary: #2e2c29;
+  --text-secondary: #6b6966;
+  --accent: #c37c52;
+  --accent-hover: #a86a45;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+* { 
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.6;
+}
+
+header {
+  padding: 16px 24px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.portfolio-link {
+  padding: 8px 16px;
+  background: var(--accent);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.portfolio-link:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--accent) 0%, #d89060 100%);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: white;
+  font-size: 14px;
+  letter-spacing: -0.5px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+#chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 24px;
+  scroll-behavior: smooth;
+}
+
+#chat::-webkit-scrollbar {
+  width: 8px;
+}
+
+#chat::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#chat::-webkit-scrollbar-thumb {
+  background: #d1cec9;
+  border-radius: 4px;
+}
+
+#chat::-webkit-scrollbar-thumb:hover {
+  background: #bab7b2;
+}
+
+.msg-wrapper {
+  max-width: 900px;
+  margin: 0 auto 24px;
+  animation: slideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.msg {
+  padding: 16px 20px;
+  border-radius: 12px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 15px;
+}
+
+.user-wrapper {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.user {
+  background: var(--user-bg);
+  color: var(--text-primary);
+  max-width: 80%;
+  box-shadow: var(--shadow-sm);
+}
+
+.ai-wrapper {
+  display: flex;
+  gap: 12px;
+  position: relative;
+}
+
+.ai-icon {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  background: linear-gradient(135deg, var(--accent) 0%, #d89060 100%);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 11px;
+  margin-top: 4px;
+  letter-spacing: -0.5px;
+}
+
+.ai-content {
+  flex: 1;
+  position: relative;
+}
+
+.ai {
+  background: var(--ai-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.copy-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #d1cec9;
+  background: #f7f7f5;
+  color: #6b6966;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  padding: 0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.copy-button:hover {
+  background: #edeae5;
+  color: #2e2c29;
+  border-color: #bab7b2;
+  transform: scale(1.05);
+}
+
+.copy-button:active {
+  transform: scale(0.95);
+}
+
+.copy-button.copied {
+  background: #10b981;
+  color: white;
+  border-color: #10b981;
+}
+
+.copy-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.ai.thinking {
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.ai.thinking::after {
+  content: '...';
+  animation: ellipsis 1.5s infinite;
+}
+
+footer {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  padding: 20px 24px 24px;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+}
+
+.input-container {
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.input-wrapper {
+  position: relative;
+  background: var(--bg-primary);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  transition: all 0.2s ease;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(195, 124, 82, 0.1);
+}
+
+textarea {
+  width: 100%;
+  resize: none;
+  padding: 16px 56px 16px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  outline: none;
+  font-size: 15px;
+  font-family: inherit;
+  min-height: 56px;
+  max-height: 200px;
+  line-height: 1.5;
+}
+
+textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+.send-button {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.send-button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.send-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.send-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.send-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.empty-state {
+  max-width: 600px;
+  margin: 60px auto;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.empty-state-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 20px;
+  background: linear-gradient(135deg, var(--accent) 0%, #d89060 100%);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: white;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.empty-state h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text-primary);
+}
+
+.empty-state p {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ellipsis {
+  0%, 20% { content: '.'; }
+  40% { content: '..'; }
+  60%, 100% { content: '...'; }
+}
+
+@media (max-width: 768px) {
+  header {
+    padding: 14px 16px;
+  }
+  
+  .portfolio-link {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  
+  .subtitle {
+    font-size: 11px;
+  }
+  
+  #chat {
+    padding: 20px 16px;
+  }
+  
+  footer {
+    padding: 16px;
+  }
+  
+  .msg {
+    font-size: 14px;
+  }
+  
+  .user {
+    max-width: 90%;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-content">
+    <div class="logo">CH</div>
+    <div class="header-text">
+      <span class="title">Cherki Hamza AI Chat</span>
+      <span class="subtitle">Fullstack Developer Project</span>
+    </div>
+  </div>
+  <a href="https://cherkihamza.com/" target="_blank" class="portfolio-link">Portfolio</a>
+</header>
+
+<div id="chat">
+  <div class="empty-state" id="emptyState">
+    <div class="empty-state-icon">CH</div>
+    <h2>Welcome to Cherki Hamza AI Chat</h2>
+    <p>This is a fullstack AI chat application built by Cherki Hamza. Start a conversation by typing a message below.</p>
+  </div>
+</div>
+
+<footer>
+  <div class="input-container">
+    <div class="input-wrapper">
+      <textarea id="prompt" placeholder="Message Cherki Hamza AI..." rows="1"></textarea>
+      <button id="sendBtn" class="send-button" aria-label="Send message">
+        <svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</footer>
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("prompt");
+const sendBtn = document.getElementById("sendBtn");
+const emptyState = document.getElementById("emptyState");
+
+let history = JSON.parse(localStorage.getItem("chat_history")) || [];
+
+// Load history
+if (history.length > 0) {
+  emptyState.style.display = 'none';
+  history.forEach(m => addMessage(m.text, m.role));
+}
+
+function save() {
+  localStorage.setItem("chat_history", JSON.stringify(history));
+}
+
+function addMessage(text, role) {
+  if (emptyState.style.display !== 'none') {
+    emptyState.style.display = 'none';
+  }
+  
+  const wrapper = document.createElement("div");
+  wrapper.className = `msg-wrapper ${role}-wrapper`;
+  
+  if (role === 'ai') {
+    const icon = document.createElement("div");
+    icon.className = "ai-icon";
+    icon.textContent = "CH";
+    wrapper.appendChild(icon);
+    
+    const aiContent = document.createElement("div");
+    aiContent.className = "ai-content";
+    
+    const div = document.createElement("div");
+    div.className = `msg ${role}`;
+    div.textContent = text;
+    
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "copy-button";
+    copyBtn.innerHTML = `
+      <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+    `;
+    copyBtn.setAttribute('aria-label', 'Copy message');
+    copyBtn.onclick = () => copyToClipboard(div.textContent, copyBtn);
+    
+    aiContent.appendChild(div);
+    aiContent.appendChild(copyBtn);
+    wrapper.appendChild(aiContent);
+    
+    chat.appendChild(wrapper);
+    chat.scrollTop = chat.scrollHeight;
+    
+    return div;
+  } else {
+    const div = document.createElement("div");
+    div.className = `msg ${role}`;
+    div.textContent = text;
+    wrapper.appendChild(div);
+    
+    chat.appendChild(wrapper);
+    chat.scrollTop = chat.scrollHeight;
+    
+    return div;
+  }
+}
+
+function copyToClipboard(text, button) {
+  navigator.clipboard.writeText(text).then(() => {
+    const originalHTML = button.innerHTML;
+    button.classList.add('copied');
+    button.innerHTML = `
+      <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    `;
+    
+    setTimeout(() => {
+      button.classList.remove('copied');
+      button.innerHTML = originalHTML;
+    }, 2000);
+  }).catch(err => {
+    console.error('Failed to copy:', err);
+  });
+}
+
+// Auto-resize textarea
+input.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+});
+
+// Enter to send, Shift+Enter for new line
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    send();
+  }
+});
+
+sendBtn.onclick = send;
+
+async function send() {
+  const prompt = input.value.trim();
+  if (!prompt) return;
+  
+  input.value = "";
+  input.style.height = 'auto';
+  sendBtn.disabled = true;
+  
+  history.push({ role: "user", text: prompt });
+  addMessage(prompt, "user");
+  save();
+  
+  const aiDiv = addMessage("Thinking", "ai");
+  aiDiv.classList.add("thinking");
+  
+  const res = await fetch("/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt })
+  });
+  
+  const { jobId } = await res.json();
+  poll(jobId, aiDiv);
+}
+
+async function poll(id, div) {
+  const res = await fetch("/status/" + id);
+  const data = await res.json();
+  
+  if (data.status === "completed") {
+    div.classList.remove("thinking");
+    div.textContent = data.result;
+    history.push({ role: "ai", text: data.result });
+    save();
+    sendBtn.disabled = false;
+    input.focus();
+  } else {
+    setTimeout(() => poll(id, div), 800);
+  }
+}
+</script>
+</body>
+</html>

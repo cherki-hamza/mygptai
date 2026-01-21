@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  redis:
+    image: redis:7
+    container_name: ai_redis
+    restart: unless-stopped
+
+  api:
+    image: node:20
+    container_name: ai_api
+    working_dir: /app
+    volumes:
+      - ./api:/app
+    command: npm run dev
+    ports:
+      - "3001:3000"
+    env_file:
+      - ./api/.env
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  worker:
+    image: node:20
+    container_name: ai_worker
+    working_dir: /app
+    volumes:
+      - ./worker:/app
+    command: node index.js
+    env_file:
+      - ./worker/.env
+    depends_on:
+      - redis
+    restart: unless-stopped
